@@ -1,0 +1,45 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // The name must match the Worker name shown in the Cloudflare dashboard.
+  "name": "framesflow",
+  "main": "worker.ts",
+  "compatibility_date": "2025-06-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "framesflow"
+    }
+  ],
+  "images": {
+    "binding": "IMAGES"
+  },
+  // Both hostnames point at this one Worker. The code decides by hostname which site to show.
+  // The domain must already be active on Cloudflare (nameservers moved) before the first deploy.
+  "routes": [
+    { "pattern": "framesflow.online", "custom_domain": true },
+    { "pattern": "admin.framesflow.online", "custom_domain": true }
+  ],
+  // Retention job: every 15 minutes, UTC.
+  "triggers": {
+    "crons": ["*/15 * * * *"]
+  },
+  // Keep any variables added in the dashboard when this file is deployed.
+  "keep_vars": true,
+  // Non-secret settings, read by the server code at request time. Edit them here and push to GitHub.
+  // Secrets (AUTH_SECRET, DATABASE_URL, DATABASE_AUTH_TOKEN, SMTP_PASS, ...) are added in the dashboard, never here.
+  "vars": {
+    "NEXT_PUBLIC_SITE_URL": "https://framesflow.online",
+    "NEXT_PUBLIC_ADMIN_URL": "https://admin.framesflow.online",
+    "NEXT_PUBLIC_CONTACT_EMAIL": "reach@framesflow.online",
+    "NEXT_PUBLIC_KUKULABS_URL": "https://kukulabs.online",
+    "SMTP_HOST": "smtp.zoho.com",
+    "SMTP_PORT": "465",
+    "SMTP_USER": "admin@framesflow.online",
+    "MAIL_FROM": "FramesFlow <admin@framesflow.online>"
+  }
+}
