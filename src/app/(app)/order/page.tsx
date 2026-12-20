@@ -4,6 +4,7 @@ import { ReelRunner } from "@/components/order/ReelRunner";
 import { requireUser } from "@/lib/auth";
 import { FIRST_MESSAGE, seedWelcome } from "@/lib/bot";
 import { chatState } from "@/lib/chatstate";
+import { background } from "@/lib/background";
 import { runPurge } from "@/lib/orders";
 import { pageMeta } from "@/lib/seo";
 
@@ -19,7 +20,7 @@ const STEPS = [
 export default async function OrderPage() {
   const user = await requireUser("/order");
   await seedWelcome(user.id);
-  void runPurge().catch(() => {});
+  background(runPurge());
   const state = await chatState(user);
   const hasPlan = !!state.planName;
   return (

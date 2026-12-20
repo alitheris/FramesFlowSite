@@ -1,6 +1,6 @@
 import { getUser } from "@/lib/auth";
 import { run } from "@/lib/db";
-import { discordPost } from "@/lib/discord";
+import { discordNotify } from "@/lib/discord";
 import { clientIp, crossSite, forbidden, json, readJson, str, tooMany } from "@/lib/http";
 import { isEmail, now, rateLimit, uid } from "@/lib/util";
 
@@ -25,6 +25,6 @@ export async function POST(req: Request) {
   const order = str(b.order, 40).toUpperCase() || null;
   const label: Record<string, string> = { unused: "Unused credits", late: "Missed delivery window", quality: "Problem with the video", duplicate: "Duplicate purchase", other: "Other" };
   await run("INSERT INTO refunds (id, user_id, email, order_code, reason, details, created_at) VALUES (?,?,?,?,?,?,?)", [uid("rf"), user?.id ?? null, email, order, label[reason], details, now()]);
-  void discordPost({ title: `Refund request: ${label[reason]}`, description: `Email: ${email}${order ? `\nOrder: ${order}` : ""}\n\n${details.slice(0, 1500)}`, color: 0xd9822b });
+  discordNotify({ title: `Refund request: ${label[reason]}`, description: `Email: ${email}${order ? `\nOrder: ${order}` : ""}\n\n${details.slice(0, 1500)}`, color: 0xd9822b });
   return json({ ok: true });
 }

@@ -5,6 +5,7 @@ import { StatusChip } from "@/components/StatusChip";
 import { requireUser } from "@/lib/auth";
 import { all } from "@/lib/db";
 import { balance, LEDGER_LABEL } from "@/lib/credits";
+import { background } from "@/lib/background";
 import { activeOrders, effectivePlan, runPurge, userOrders } from "@/lib/orders";
 import { PLAN_BY_ID, concurrencyLimit, revisionRule, revisionText, usd } from "@/lib/plans";
 import { pageMeta } from "@/lib/seo";
@@ -24,7 +25,7 @@ interface LedgerRow {
 
 export default async function Dashboard() {
   const user = await requireUser("/dashboard");
-  void runPurge().catch(() => {});
+  background(runPurge());
   const [credits, orders, active, ledger, purchases] = await Promise.all([
     balance(user.id),
     userOrders(user.id),

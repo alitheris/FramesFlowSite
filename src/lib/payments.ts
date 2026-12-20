@@ -4,7 +4,7 @@ import { INTEGRATION_ID, STRIPE_MIN_CENTS, Stripe, getStripe, stripeConfigured }
 import type { User } from "./auth";
 import { validateForPlan } from "./coupons";
 import { postBot } from "./chat";
-import { discordPost } from "./discord";
+import { discordNotify } from "./discord";
 import { DAY, now, uid } from "./util";
 import { PLANS, PLAN_ACTIVE_DAYS, PLAN_BY_ID, quotePlan, usd, type PlanId } from "./plans";
 import { SITE } from "./config";
@@ -70,7 +70,7 @@ export async function createPurchase(user: User, planId: PlanId, ultraCredits: n
     }
     return { ok: true as const, id, redirect: url };
   }
-  void discordPost({
+  discordNotify({
     title: `Payment started: ${PLAN_BY_ID[planId].name}`,
     description: `${user.email} chose ${PLAN_BY_ID[planId].name}, ${p.quote.credits} credits, ${usd(p.totalCents / 100, 2)}${p.coupon ? ` with code ${p.coupon}` : ""}. Waiting for payment.`,
     color: 0x8a9a6a,
@@ -136,7 +136,7 @@ export async function fulfilCheckoutSession(session: Stripe.Checkout.Session): P
   if (!p) return "ignored";
   if (session.amount_total !== p.amount_cents || session.currency !== "usd") {
     console.error(`[stripe] amount mismatch on ${purchaseId}: session ${session.amount_total} ${session.currency}, purchase ${p.amount_cents} usd`);
-    void discordPost({
+    discordNotify({
       title: "Payment needs a look",
       description: `Stripe session ${session.id} was paid but its amount does not match purchase ${purchaseId}. No credits were added.`,
       color: 0xd9534f,
@@ -203,7 +203,7 @@ export async function markPaid(purchaseId: string, providerRef: string | null): 
   }
   await tx(stmts);
   await postBot(p.user_id, `Payment received. ${p.credits} credits were added to your account on the ${PLAN_BY_ID[p.plan_id].name} plan. Say "I want to make a video" to start.`, "notice");
-  void discordPost({
+  discordNotify({
     title: `Payment received: ${PLAN_BY_ID[p.plan_id].name}`,
     description: `${u.email} paid ${usd(p.amount_cents / 100, 2)} for ${p.credits} credits${p.coupon ? ` using code ${p.coupon}` : ""}.`,
     color: 0x4caf50,

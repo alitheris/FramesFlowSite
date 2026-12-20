@@ -24,6 +24,8 @@
     { "pattern": "framesflow.online", "custom_domain": true },
     { "pattern": "admin.framesflow.online", "custom_domain": true }
   ],
+  // Keeps the Worker logs (errors such as a failed Discord post) readable in the Cloudflare dashboard.
+  "observability": { "enabled": true },
   // Retention job: every 15 minutes, UTC.
   "triggers": {
     "crons": ["*/15 * * * *"]

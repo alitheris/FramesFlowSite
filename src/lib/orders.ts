@@ -3,7 +3,8 @@ import { all, get, run, tx } from "./db";
 import type { User } from "./auth";
 import { addLedger, balance, hasPaidPlan } from "./credits";
 import { postBot } from "./chat";
-import { discordDelete, discordPost } from "./discord";
+import { background } from "./background";
+import { discordDelete, discordNotify, discordPost } from "./discord";
 import { deliveredMail, orderReceivedMail, sendMail } from "./mail";
 import { SITE, RETENTION_NOTICE } from "./config";
 import { clampStr, cleanUrl, DAY, fmtDate, HOUR, MIN, now, orderCode, uid } from "./util";
@@ -159,7 +160,7 @@ export async function createOrder(user: User, raw: Partial<OrderInput>): Promise
   await postBot(user.id, `Thanks for submitting everything. Your video ${code} is in the queue and the ${hours} hour timer has started. ${RETENTION_NOTICE}`, "timer", id, { hours });
 
   // Outbound notifications never block the order.
-  void notifyNewOrder(order, user, hours).catch((e) => console.error("[order notify]", e));
+  background(notifyNewOrder(order, user, hours));
   return { ok: true, order };
 }
 
@@ -353,7 +354,7 @@ export async function requestRevision(u: User, orderId: string, noteRaw: string,
   }
   await tx(stmts);
   await postBot(u.id, `Revision requested for ${o.code}. A new ${REVISION_HOURS} hour timer has started.`, "timer", o.id, { hours: REVISION_HOURS });
-  void discordPost({
+  discordNotify({
     title: `Revision requested: ${o.code}`,
     description: note,
     fields: [

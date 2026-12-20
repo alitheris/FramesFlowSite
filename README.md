@@ -197,4 +197,5 @@ A Worker on the Free plan gets 10 ms of CPU time per request. A server-rendered 
 - Visitor counts store one row per visitor per day under a hash that changes daily. No IP address or cookie is stored.
 - Public pages are built once at deploy time. Editing copy or videos needs a new deploy, which a push to GitHub starts.
 - The 404 page and every public page avoid request headers on purpose. If you add a page that reads `headers()` or `cookies()`, only that page becomes dynamic. A root `not-found.tsx` that reads them would make the whole site render on every request.
+- Work that must finish after the response has gone out (Discord posts, the order received email, the purge that runs on page loads) goes through `background()` in `src/lib/background.ts`. On Cloudflare Workers a plain `void somePromise()` is cut off when the response is sent, so the post or email never happens. Use `discordNotify()` for Discord and `background()` for anything else.
 - Next.js 16 prints a notice that the `middleware` file name is deprecated in favour of `proxy`. It is harmless. The Cloudflare adapter marks `proxy.ts` support as experimental, so the project keeps the older name.

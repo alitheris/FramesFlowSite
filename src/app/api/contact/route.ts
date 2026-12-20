@@ -1,5 +1,5 @@
 import { run } from "@/lib/db";
-import { discordPost } from "@/lib/discord";
+import { discordNotify } from "@/lib/discord";
 import { clientIp, crossSite, forbidden, json, readJson, str, tooMany } from "@/lib/http";
 import { isEmail, now, rateLimit, uid } from "@/lib/util";
 
@@ -20,6 +20,6 @@ export async function POST(req: Request) {
   const name = str(b.name, 120);
   const subject = str(b.subject, 160);
   await run("INSERT INTO contacts (id, name, email, subject, message, created_at) VALUES (?,?,?,?,?,?)", [uid("ct"), name || null, email, subject || null, message, now()]);
-  void discordPost({ title: `Contact message${subject ? `: ${subject}` : ""}`, description: `From ${name || "unknown"} (${email})\n\n${message.slice(0, 1500)}`, color: 0x6b8cae });
+  discordNotify({ title: `Contact message${subject ? `: ${subject}` : ""}`, description: `From ${name || "unknown"} (${email})\n\n${message.slice(0, 1500)}`, color: 0x6b8cae });
   return json({ ok: true });
 }

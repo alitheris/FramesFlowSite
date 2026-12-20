@@ -1,6 +1,6 @@
 import { getUser } from "@/lib/auth";
 import { run, get } from "@/lib/db";
-import { discordPost } from "@/lib/discord";
+import { discordNotify } from "@/lib/discord";
 import { crossSite, forbidden, json, readJson, str, tooMany, unauthorized } from "@/lib/http";
 import type { Purchase } from "@/lib/payments";
 import { PLAN_BY_ID, usd } from "@/lib/plans";
@@ -21,7 +21,7 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   const b = await readJson<{ note?: string }>(req);
   const note = str(b.note, 500);
   await run("UPDATE purchases SET payer_note = ? WHERE id = ?", [note || "Customer marked as paid", p.id]);
-  void discordPost({
+  discordNotify({
     title: `Customer says they paid: ${PLAN_BY_ID[p.plan_id].name}`,
     description: `${u.email} reports payment of ${usd(p.amount_cents / 100, 2)} for ${p.credits} credits. Check your payment account, then approve it in the admin console.${note ? `\nNote: ${note}` : ""}`,
     color: 0xf2b84b,

@@ -1,4 +1,5 @@
 import "server-only";
+import { background } from "./background";
 import { getSetting } from "./db";
 
 const HOOK_RE = /^https:\/\/(?:ptb\.|canary\.)?(?:discord|discordapp)\.com\/api\/webhooks\/\d+\/[\w-]+$/;
@@ -40,14 +41,18 @@ export async function discordPost(opts: {
   };
   const payload = { username: "FramesFlow", embeds: [embed] };
   try {
-    let res: Response;
-    if (opts.file) {
+    const sendJson = () => fetch(`${url}?wait=true`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload) });
+    const sendWithFile = (file: { name: string; content: string }) => {
       const fd = new FormData();
       fd.append("payload_json", JSON.stringify(payload));
-      fd.append("files[0]", new Blob([opts.file.content], { type: "text/markdown" }), opts.file.name);
-      res = await fetch(`${url}?wait=true`, { method: "POST", body: fd });
-    } else {
-      res = await fetch(`${url}?wait=true`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload) });
+      fd.append("files[0]", new Blob([file.content], { type: "text/markdown" }), file.name);
+      return fetch(`${url}?wait=true`, { method: "POST", body: fd });
+    };
+    let res = opts.file ? await sendWithFile(opts.file) : await sendJson();
+    if (!res.ok && opts.file && (res.status === 400 || res.status === 413)) {
+      // Discord refused the attachment. The embed already carries the brief, so post that alone rather than lose the alert.
+      console.error("[discord] attachment refused, posting without it", res.status, await res.text().catch(() => ""));
+      res = await sendJson();
     }
     if (!res.ok) {
       console.error("[discord] webhook failed", res.status, await res.text().catch(() => ""));
@@ -59,6 +64,11 @@ export async function discordPost(opts: {
     console.error("[discord] webhook error", e);
     return null;
   }
+}
+
+/** Posts without making the caller wait, and keeps running on Cloudflare after the response is sent. */
+export function discordNotify(opts: Parameters<typeof discordPost>[0]): void {
+  background(discordPost(opts));
 }
 
 /** Webhooks can delete their own messages. Used when order content is purged. */
