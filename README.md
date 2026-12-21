@@ -184,7 +184,7 @@ A Worker on the Free plan gets 10 ms of CPU time per request. A server-rendered 
 
 ## Before you launch
 
-- Replace the four sample videos in `src/content/work.ts`. They are placeholders copied from the sample site, not your work. Use the 11 characters after `watch?v=` in each YouTube link.
+- The work samples in `src/content/work.ts` are the seven videos from the FramesFlow channel, each labelled with its style. To add one, copy a line and paste the 11 characters after `watch?v=` or `youtu.be/` into `youtubeId`.
 - Have a lawyer read the terms, privacy, refund and data retention text in `src/content/legal.tsx`. It is a template.
 - Add `GOOGLE_SITE_VERIFICATION` and `BING_SITE_VERIFICATION` under `vars`, then submit `https://framesflow.online/sitemap.xml` in both search consoles.
 - Place one real order end to end: sign in, pay, send the order form, deliver from the admin console, download, request a revision.
@@ -197,5 +197,7 @@ A Worker on the Free plan gets 10 ms of CPU time per request. A server-rendered 
 - Visitor counts store one row per visitor per day under a hash that changes daily. No IP address or cookie is stored.
 - Public pages are built once at deploy time. Editing copy or videos needs a new deploy, which a push to GitHub starts.
 - The 404 page and every public page avoid request headers on purpose. If you add a page that reads `headers()` or `cookies()`, only that page becomes dynamic. A root `not-found.tsx` that reads them would make the whole site render on every request.
+- The intro film on the home page is `public/video/framesflow-intro.webm` with an mp4 copy for older Safari. It plays once, muted, when it scrolls into view, and the files have no audio track on purpose. If you replace it, strip the audio first (`ffmpeg -i in.webm -c:v copy -an out.webm`) and update the poster beside it.
+- The Results page and the home page section read `src/content/results.ts`. Each entry points at an image in `public/results/` and repeats only the figures visible in that screenshot.
 - Work that must finish after the response has gone out (Discord posts, the order received email, the purge that runs on page loads) goes through `background()` in `src/lib/background.ts`. On Cloudflare Workers a plain `void somePromise()` is cut off when the response is sent, so the post or email never happens. Use `discordNotify()` for Discord and `background()` for anything else.
 - Next.js 16 prints a notice that the `middleware` file name is deprecated in favour of `proxy`. It is harmless. The Cloudflare adapter marks `proxy.ts` support as experimental, so the project keeps the older name.

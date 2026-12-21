@@ -320,7 +320,7 @@ export function Popover({
 /* ------------------------------------------------------------------
    Modal. The page dims behind it so the focus stays on the dialog.
    ------------------------------------------------------------------ */
-export function Modal({ open, onClose, title, children, wide = false }: { open: boolean; onClose: () => void; title: string; children: ReactNode; wide?: boolean }) {
+export function Modal({ open, onClose, title, children, wide = false, maxWidth }: { open: boolean; onClose: () => void; title: string; children: ReactNode; wide?: boolean; maxWidth?: number }) {
   const ref = useRef<HTMLDivElement>(null);
   const lastFocus = useRef<Element | null>(null);
   useEffect(() => {
@@ -342,7 +342,7 @@ export function Modal({ open, onClose, title, children, wide = false }: { open: 
   return (
     <>
       <div className="scrim" data-open={open} onClick={onClose} aria-hidden />
-      <div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} className="modal" data-open={open} style={wide ? { width: "min(1040px, calc(100vw - 32px))", padding: 12, background: "var(--ink)", color: "var(--paper)" } : undefined}>
+      <div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label={title} className="modal" data-open={open} style={wide || maxWidth ? { width: `min(${maxWidth ?? 1040}px, calc(100vw - 32px))`, padding: 12, background: "var(--ink)", color: "var(--paper)" } : undefined}>
         {open ? children : null}
       </div>
     </>

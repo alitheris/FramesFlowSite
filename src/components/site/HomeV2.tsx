@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowRight, ArrowUp, Check, Play, UserCheck } from "@phosphor-icons/react";
 import { useRef, useState } from "react";
 import { CustomPlayer } from "../CustomPlayer";
-import { Button, ButtonLink, Modal } from "../ui";
+import { ButtonLink, Modal } from "../ui";
 import { ChatPreview } from "./HomeParts";
 import { useMagnetCards } from "./useMagnetCards";
 import { deliveryHours, quoteCredits } from "@/lib/plans";
@@ -60,11 +60,11 @@ export function Hero2({ items }: { items: WorkItem[] }) {
           <ButtonLink href="/login?next=/order" magnetic>
             Start a video
           </ButtonLink>
-          <Button variant="line" onClick={() => setOpen(items[0])}>
+          <ButtonLink href="#intro" variant="line">
             <span className="btn-ico">
-              <Play weight="fill" size={14} aria-hidden /> Watch demo
+              <Play weight="fill" size={14} aria-hidden /> Watch the intro
             </span>
-          </Button>
+          </ButtonLink>
         </div>
 
         <Link className="console fade-up" style={{ ["--d" as string]: "560ms" }} href="/login?next=/order" aria-label="Start a video in the order chat">
@@ -150,28 +150,30 @@ export function SampleStage({ items }: { items: WorkItem[] }) {
       <div className="frame raise">
         <CustomPlayer youtubeId={cur.youtubeId} title={cur.title} />
       </div>
-      <ul className="sstage-list" aria-label="Choose a sample">
-        {items.map((it) => {
-          const on = it.id === cur.id;
-          return (
-            <li key={it.id}>
-              <button type="button" className="sstage-item" data-on={on} aria-pressed={on} onClick={() => setId(it.id)}>
-                <span className="sstage-thumb">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={thumb(it.youtubeId)} alt="" loading="lazy" decoding="async" draggable={false} />
-                </span>
-                <span className="sstage-txt">
-                  <b>{it.title}</b>
-                  <small>{it.blurb}</small>
-                </span>
-                <span className="sstage-check" aria-hidden>
-                  <Check weight="bold" size={14} />
-                </span>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
+      <div className="sstage-side">
+        <ul className="sstage-list" aria-label="Choose a sample">
+          {items.map((it) => {
+            const on = it.id === cur.id;
+            return (
+              <li key={it.id}>
+                <button type="button" className="sstage-item" data-on={on} aria-pressed={on} onClick={() => setId(it.id)}>
+                  <span className="sstage-thumb">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={thumb(it.youtubeId)} alt="" loading="lazy" decoding="async" draggable={false} />
+                  </span>
+                  <span className="sstage-txt">
+                    <b>{it.title}</b>
+                    <small>{it.blurb}</small>
+                  </span>
+                  <span className="sstage-check" aria-hidden>
+                    <Check weight="bold" size={14} />
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
     </div>
   );
 }

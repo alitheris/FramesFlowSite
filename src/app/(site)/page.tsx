@@ -1,6 +1,8 @@
 import { ArrowRight, Check, UserCheck } from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
 import { ButtonLink } from "@/components/ui";
+import { FilmPlayer } from "@/components/FilmPlayer";
+import { ResultsGallery } from "@/components/ResultsGallery";
 import { InView } from "@/components/site/HomeParts";
 import { Hero2, HowSteps, SampleStage } from "@/components/site/HomeV2";
 import { CloseCta } from "@/components/site/SiteChrome";
@@ -11,7 +13,19 @@ import { RESULTS } from "@/content/results";
 import { CREDIT_RATES, FIXED_PLANS, STYLE_LABEL, ULTRA_MAX, ULTRA_MIN, deliveryHours, fmtNum, perCredit, ultraPrice, usd, type StyleKey } from "@/lib/plans";
 import { faqLd, homeLd, pageMeta } from "@/lib/seo";
 import { KUKULABS_URL } from "@/lib/links";
-import { SITE } from "@/lib/config";
+import { SITE, absUrl } from "@/lib/config";
+
+const INTRO_LD = {
+  "@context": "https://schema.org",
+  "@type": "VideoObject",
+  name: "FramesFlow intro: how an order works",
+  description: "A 50 second film showing how a FramesFlow order works: send a voiceover, pick the footage mix, we edit to your voice, a person reviews the video, and it is delivered in 6 hours.",
+  thumbnailUrl: absUrl("/video/framesflow-intro-poster.webp"),
+  contentUrl: absUrl("/video/framesflow-intro.mp4"),
+  uploadDate: "2026-12-22",
+  duration: "PT50S",
+  publisher: { "@id": absUrl("/#organization") },
+};
 
 export const metadata = pageMeta({
   title: `${SITE.name}: YouTube video production from your voiceover, delivered in 6 hours`,
@@ -24,10 +38,29 @@ export default function Home() {
   const ruler = (Object.keys(CREDIT_RATES) as StyleKey[]).sort((a, b) => CREDIT_RATES[a] - CREDIT_RATES[b]);
   return (
     <>
-      <JsonLd data={[homeLd(), faqLd(HOME_FAQ.map((f) => ({ q: f.q, a: f.text })))]} />
+      <JsonLd data={[homeLd(), faqLd(HOME_FAQ.map((f) => ({ q: f.q, a: f.text }))), INTRO_LD]} />
 
       {/* 1. Hero: work first, then the order console */}
       <Hero2 items={WORK} />
+
+      {/* 1b. Intro film */}
+      <section id="intro" className="sec sec-forest" aria-labelledby="intro-h">
+        <div className="wrap">
+          <div className="sec-head split">
+            <div style={{ display: "grid", gap: 14 }}>
+              <p className="eyebrow">Intro film</p>
+              <h2 id="intro-h">How an order works, in 50 seconds</h2>
+              <p className="lede">Send a voiceover, pick your footage mix, and a person reviews the finished video before it reaches you.</p>
+            </div>
+            <Link href="/how-it-works" className="link-arrow">
+              Read the steps <ArrowRight weight="bold" size={16} />
+            </Link>
+          </div>
+          <div className="frame raise">
+            <FilmPlayer webm="/video/framesflow-intro.webm" mp4="/video/framesflow-intro.mp4" poster="/video/framesflow-intro-poster.webp" title="FramesFlow intro: how an order works" durationHint={50} />
+          </div>
+        </div>
+      </section>
 
       {/* 2. Human review */}
       <section id="human" className="sec sec-lime" aria-labelledby="human-h">
@@ -231,12 +264,14 @@ export default function Home() {
             <div className="sec-head split">
               <div style={{ display: "grid", gap: 14 }}>
                 <p className="eyebrow">Results</p>
-                <h2 id="results-h">What the channels saw in YouTube Analytics</h2>
+                <h2 id="results-h">Real numbers from YouTube Analytics</h2>
+                <p className="lede">Screenshots from YouTube Studio. Press one to see it full size.</p>
               </div>
               <Link href="/results" className="link-arrow">
                 All results <ArrowRight weight="bold" size={16} />
               </Link>
             </div>
+            <ResultsGallery items={RESULTS} variant="compact" />
           </div>
         </section>
       ) : null}

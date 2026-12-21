@@ -290,6 +290,51 @@
     border: 0;
     cursor: pointer;
   }
+  /* Hosted video file (the intro film) */
+  .film-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: #000;
+  }
+  .film .player-poster {
+    z-index: 1;
+    pointer-events: none;
+  }
+  /* Sits low on the left so it never covers the logo in the poster. */
+  .film-play {
+    position: absolute;
+    z-index: 3;
+    left: clamp(16px, 3vw, 32px);
+    bottom: 92px;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 22px 14px 18px;
+    border-radius: var(--r-3);
+    background: var(--lime);
+    color: var(--ink);
+    font-weight: 600;
+    pointer-events: none;
+    transition: transform 200ms var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .film:hover .film-play {
+      transform: scale(1.03);
+    }
+  }
+  @media (max-width: 560px) {
+    .film-play {
+      left: 10px;
+      top: 10px;
+      bottom: auto;
+      gap: 8px;
+      padding: 8px 12px 8px 10px;
+      font-size: 0.85rem;
+    }
+  }
   .player-paused {
     position: absolute;
     z-index: 3;
